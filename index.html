@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #002855;
+    --gold: #C4962A;
+    --gold-light: #F5E6C3;
+    --cream: #FAF8F3;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: rgba(0,40,85,0.12);
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+  .site-wrap { max-width: 900px; margin: 0 auto; border: 1px solid var(--border); background: white; min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--navy); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 17px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+  .nav-logo span { color: white; font-weight: 400; font-size: 13px; display: block; letter-spacing: 1px; }
+  .nav-links { display: flex; gap: 0; }
+  .nav-link { color: rgba(255,255,255,0.75); font-size: 12px; font-weight: 500; padding: 0 12px; height: 60px; display: flex; align-items: center; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+  .nav-link:hover { color: white; background: rgba(255,255,255,0.06); }
+  .nav-link.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero { background: var(--navy); padding: 5rem 3rem 4rem; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C4962A' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  .hero-eyebrow { color: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 1rem; position: relative; }
+  .hero h1 { font-family: 'Playfair Display', serif; color: white; font-size: 52px; font-weight: 900; line-height: 1.1; position: relative; margin-bottom: 1.5rem; }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero-sub { color: rgba(255,255,255,0.7); font-size: 16px; line-height: 1.7; max-width: 480px; position: relative; margin-bottom: 2rem; }
+  .btn-primary { background: var(--gold); color: var(--navy); padding: 13px 28px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; letter-spacing: 0.5px; display: inline-block; transition: transform 0.15s; }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: white; padding: 13px 28px; font-size: 13px; font-weight: 500; border: 1.5px solid rgba(255,255,255,0.4); cursor: pointer; letter-spacing: 0.5px; display: inline-block; transition: all 0.15s; margin-left: 12px; }
+  .btn-outline:hover { border-color: white; }
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 0; position: relative; }
+
+  /* STATS BAR */
+  .stats-bar { background: var(--gold); display: grid; grid-template-columns: repeat(3, 1fr); }
+  .stat { padding: 1.5rem; text-align: center; border-right: 1px solid rgba(0,0,0,0.1); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .stat-label { font-size: 11px; color: rgba(0,40,85,0.7); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+  /* CONTENT SECTIONS */
+  .section { padding: 3rem; }
+  .section-alt { background: var(--cream); }
+  .section-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--navy); line-height: 1.2; margin-bottom: 1rem; }
+  .section-body { color: var(--muted); font-size: 15px; line-height: 1.8; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .card { border: 1px solid var(--border); padding: 1.5rem; background: white; }
+  .card-icon { font-size: 24px; margin-bottom: 1rem; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--navy); margin-bottom: 8px; }
+  .card-text { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* JOIN PAGE */
+  .steps { margin-top: 2rem; }
+  .step { display: flex; gap: 1.5rem; margin-bottom: 2rem; align-items: flex-start; }
+  .step-num { width: 40px; height: 40px; min-width: 40px; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+  .step-content h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); margin-bottom: 6px; }
+  .step-content p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* REGATTAS */
+  .regatta-list { margin-top: 2rem; }
+  .regatta-item { display: grid; grid-template-columns: 80px 1fr auto; gap: 1.5rem; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+  .regatta-date { text-align: center; }
+  .regatta-month { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+  .regatta-day { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .regatta-name { font-weight: 600; font-size: 15px; color: var(--navy); }
+  .regatta-loc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .badge { padding: 4px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .badge-upcoming { background: var(--gold-light); color: var(--navy); }
+  .badge-past { background: #f0f0f0; color: var(--muted); }
+
+  /* RESOURCES */
+  .resource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .resource-card { border: 1px solid var(--border); padding: 1.25rem; cursor: pointer; background: white; transition: border-color 0.2s, transform 0.15s; }
+  .resource-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .resource-tag { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .resource-title { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+  .resource-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* ROSTER */
+  .roster-filter { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .filter-btn { padding: 7px 16px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border); background: white; color: var(--muted); transition: all 0.15s; letter-spacing: 0.5px; }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--navy); background: var(--navy); color: white; }
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+  .rower-card { border: 1px solid var(--border); text-align: center; padding: 1rem 0.75rem; }
+  .rower-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--navy); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin: 0 auto 10px; }
+  .rower-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .rower-role { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .rower-year { font-size: 11px; color: var(--gold); font-weight: 500; }
+
+  /* PHOTOS */
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 1.5rem; }
+  .photo-slot { aspect-ratio: 4/3; position: relative; overflow: hidden; cursor: pointer; }
+  .photo-slot.tall { grid-row: span 2; aspect-ratio: unset; }
+  .photo-slot.wide { grid-column: span 2; aspect-ratio: unset; }
+  .photo-bg { width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 1rem; position: relative; min-height: 140px; }
+  .photo-slot:nth-child(1) .photo-bg { background: linear-gradient(160deg, #1a3a5c 0%, #002855 60%, #0a1f3d 100%); }
+  .photo-slot:nth-child(2) .photo-bg { background: linear-gradient(160deg, #0d3b2e 0%, #0a4a38 100%); }
+  .photo-slot:nth-child(3) .photo-bg { background: linear-gradient(160deg, #3a2800 0%, #5a3d00 100%); }
+  .photo-slot:nth-child(4) .photo-bg { background: linear-gradient(160deg, #1a1040 0%, #2a1a60 100%); }
+  .photo-slot:nth-child(5) .photo-bg { background: linear-gradient(160deg, #002840 0%, #00405a 100%); }
+  .photo-slot:nth-child(6) .photo-bg { background: linear-gradient(160deg, #2a1500 0%, #3d2000 100%); }
+  .photo-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.15); }
+  .photo-label { position: relative; z-index: 2; color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .photo-icon { font-size: 28px; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); opacity: 0.3; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 0 3rem; }
+
+  /* ABOUT SPLIT */
+  .about-split { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .highlight-box { border-left: 3px solid var(--gold); padding-left: 1.25rem; margin: 1.5rem 0; }
+  .highlight-box p { font-size: 15px; font-style: italic; color: var(--navy); line-height: 1.7; }
+
+  /* CONTACT CARD */
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .contact-card { border: 1px solid var(--border); padding: 1.25rem; background: var(--cream); }
+  .contact-name { font-weight: 600; color: var(--navy); font-size: 14px; }
+  .contact-role { font-size: 12px; color: var(--gold); font-weight: 500; margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase; font-size: 10px; }
+  .contact-email { font-size: 12px; color: var(--muted); }
+
+  /* FOOTER */
+  footer { background: var(--navy); padding: 2rem 3rem; margin-top: 0; }
+  footer p { color: rgba(255,255,255,0.5); font-size: 12px; }
+  footer .footer-gold { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .nav-links { gap: 0; }
+    .nav-link { padding: 0 7px; font-size: 10px; }
+    .hero h1 { font-size: 34px; }
+    .section { padding: 2rem 1.5rem; }
+    .about-split { grid-template-columns: 1fr; }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .photo-slot.wide, .photo-slot.tall { grid-column: span 1; grid-row: span 1; }
+  }
+</style>
+
+<div class="site-wrap">
+  <nav>
+    <div class="nav-logo">UC Davis Rowing <span>Women's Club</span></div>
+    <div class="nav-links">
+      <div class="nav-link active" onclick="showPage('home', this)">Home</div>
+      <div class="nav-link" onclick="showPage('about', this)">About</div>
+      <div class="nav-link" onclick="showPage('join', this)">Join</div>
+      <div class="nav-link" onclick="showPage('regattas', this)">Regattas</div>
+      <div class="nav-link" onclick="showPage('resources', this)">Resources</div>
+      <div class="nav-link" onclick="showPage('roster', this)">Roster</div>
+      <div class="nav-link" onclick="showPage('photos', this)">Photos</div>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-eyebrow">UC Davis Women's Rowing</div>
+      <h1>Pull Together.<br><em>Row Hard.</em><br>Go Aggies.</h1>
+      <p class="hero-sub">We are UC Davis's competitive women's club rowing team — bringing athletes of all experience levels to the water since 1976. No prior experience required.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('join', document.querySelectorAll('.nav-link')[2])">Join the Team</button>
+        <button class="btn-outline" onclick="showPage('about', document.querySelectorAll('.nav-link')[1])">Learn More</button>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Rowers</div></div>
+      <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Regattas / Year</div></div>
+      <div class="stat"><div class="stat-num">1976</div><div class="stat-label">Founded</div></div>
+    </div>
+    <div class="section">
+      <div class="section-eyebrow">Welcome</div>
+      <div class="section-title">More than a sport.</div>
+      <p class="section-body">UC Davis Women's Rowing is a club sport team competing at the collegiate level throughout California and the Pacific Northwest. We welcome rowers of all backgrounds — from complete beginners to those with varsity experience. Whether you're drawn to the discipline of crew or looking for a close-knit team, this is your community.</p>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">🚣</div><div class="card-title">No Experience Needed</div><div class="card-text">Our novice program builds complete beginners into competitive rowers by spring season.</div></div>
+        <div class="card"><div class="card-icon">🏆</div><div class="card-title">Compete Regionally</div><div class="card-text">Race in prestigious regattas across the West Coast alongside top collegiate club programs.</div></div>
+        <div class="card"><div class="card-icon">🤝</div><div class="card-title">Lifelong Community</div><div class="card-text">The bonds forged at 5am practices and on the water with your crew last far beyond college.</div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section section-alt">
+      <div class="section-eyebrow">Latest</div>
+      <div class="section-title">Recent Results</div>
+      <div class="regatta-list">
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Mar</div><div class="regatta-day">15</div></div>
+          <div><div class="regatta-name">Head of the American</div><div class="regatta-loc">Sacramento River, CA — V4+ 1st Place, N8+ 2nd Place</div></div>
+          <span class="badge badge-past">Completed</span>
+        </div>
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Apr</div><div class="regatta-day">26</div></div>
+          <div><div class="regatta-name">WIRA Championships</div><div class="regatta-loc">Sacramento, CA</div></div>
+          <span class="badge badge-upcoming">Upcoming</span>
+        </div>
+      </div>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA · Est. 1976</p></footer>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="page-about" class="page">
+    <div class="hero" style="padding: 3.5rem 3rem 3rem;">
+      <div class="hero-eyebrow">About Us</div>
+      <h1 style="font-size:40px;">The Sport.<br>The <em>Team</em>.</h1>
+    </div>
+    <div class="section">
+      <div class="section-eyebrow">The Sport of Rowing</div>
+      <div class="section-title">What is crew?</div>
+      <div class="about-split">
+        <div>
+          <p class="section-body">Rowing, also called crew, is one of the world's oldest and most demanding team sports. Athletes propel a shell across the water in perfect unison — every seat, every stroke, every breath synchronized. It demands cardiovascular power, technical precision, and an unbreakable team mentality.</p>
+          <div class="highlight-box"><p>"If you're not rowing as one, you're rowing as none."</p></div>
+          <p class="section-body">Races take place over 2,000 meters in sprint format, or several kilometers in "head" format — a time trial where boats start in sequence. Common boats include the eight (8+), four (4+), double (2x), and single (1x).</p>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:1rem;"><div class="card-title">The Erg</div><div class="card-text">The rowing ergometer (Concept2) is the sport's training staple. Indoor erg testing is how we measure fitness and select lineups. New to erging? We'll teach you everything.</div></div>
+          <div class="card"><div class="card-title">On the Water</div><div class="card-text">We practice at the Sacramento River and local Delta waterways. On-water practices run early mornings (~5:30am) and some afternoons, September through April.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section section-alt">
+      <div class="section-eyebrow">Who We Are</div>
+      <div class="section-title">The UC Davis women's rowing story.</div>
+      <p class="section-body">Founded in 1976, UC Davis Women's Rowing has grown into one of the premier women's club rowing programs in the Western Collegiate Rowing Association (WCRA). We compete in multiple boats each season — from an experienced varsity program to a thriving novice team that introduces new Aggies to the sport every fall. Our team is entirely student-run, organized by an elected leadership council and supported by dedicated coaches.</p>
+      <div class="card-grid" style="margin-top:2rem;">
+        <div class="card"><div class="card-title">Mission</div><div class="card-text">To foster athletic excellence, team unity, and personal growth through the sport of rowing at UC Davis.</div></div>
+        <div class="card"><div class="card-title">Values</div><div class="card-text">Commitment. Respect. Work ethic. Resilience. We hold each other to high standards on and off the water.</div></div>
+        <div class="card"><div class="card-title">Structure</div><div class="card-text">Varsity, Novice, and Mixed programs — coached and led by passionate student-athletes who compete at regional and national regattas.</div></div>
+      </div>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA</p></footer>
+  </div>
+
+  <!-- JOIN -->
+  <div id="page-join" class="page">
+    <div class="hero" style="padding: 3.5rem 3rem 3rem;">
+      <div class="hero-eyebrow">Join the Team</div>
+      <h1 style="font-size:40px;">Start Your<br><em>Rowing</em> Journey.</h1>
+      <p class="hero-sub" style="margin-bottom:0;">No experience? No problem. We welcome all UC Davis students.</p>
+    </div>
+    <div class="section">
+      <div class="section-eyebrow">How It Works</div>
+      <div class="section-title">Four steps to the boat.</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content"><h3>Submit the Interest Form</h3><p>Fill out our online interest form to let us know you're interested. We'll add you to our mailing list and send you all the details for fall recruitment.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content"><h3>Attend a Try-Out / Learn to Row Session</h3><p>Every fall quarter we host open try-out days and learn-to-row sessions at the boathouse. Come meet the team, try the erg, and ask questions. No commitment required.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content"><h3>Complete Registration & Dues</h3><p>If you join the team, you'll register through IMLeagues and pay semester dues which cover coaching, equipment, and travel to regattas. Financial aid options are available — ask us.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content"><h3>Start Practice & Get on the Water</h3><p>You'll be placed in our novice program where our coaches will teach you everything — erg technique, on-water rowing, boat rigging, racing strategy, and more.</p></div>
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-top:1rem;">Apply Now →</button>
+    </div>
+    <div class="divider"></div>
+    <div class="section section-alt">
+      <div class="section-eyebrow">FAQ</div>
+      <div class="section-title">Common questions.</div>
+      <div class="card-grid">
+        <div class="card"><div class="card-title">Do I need experience?</div><div class="card-text">Absolutely not. Many of our strongest rowers had zero rowing background when they joined. Our novice program is designed to build you from scratch.</div></div>
+        <div class="card"><div class="card-title">What's the time commitment?</div><div class="card-text">Practice runs ~5–6 days/week, typically early mornings (5:30–7:30am). During regatta season, we travel to races on weekends. It's a big commitment — and worth it.</div></div>
+        <div class="card"><div class="card-title">Is there a physical requirement?</div><div class="card-text">We welcome athletes of all fitness levels. You don't need to be an elite athlete to join — but you do need the drive to work hard and improve.</div></div>
+      </div>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA</p></footer>
+  </div>
+
+  <!-- REGATTAS -->
+  <div id="page-regattas" class="page">
+    <div class="hero" style="padding: 3.5rem 3rem 3rem;">
+      <div class="hero-eyebrow">Race Schedule</div>
+      <h1 style="font-size:40px;">The <em>Regattas</em>.</h1>
+      <p class="hero-sub" style="margin-bottom:0;">Our 2024–25 competition calendar across the West Coast.</p>
+    </div>
+    <div class="section">
+      <div class="section-eyebrow">Fall Season — Head Racing</div>
+      <div class="section-title">Head races (5km time trials)</div>
+      <div class="regatta-list">
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Oct</div><div class="regatta-day">5</div></div>
+          <div><div class="regatta-name">Head of the American</div><div class="regatta-loc">Sacramento River, Sacramento CA</div></div>
+          <span class="badge badge-past">Completed</span>
+        </div>
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Nov</div><div class="regatta-day">2</div></div>
+          <div><div class="regatta-name">Head of the Lagoon</div><div class="regatta-loc">San Francisco Bay Area, CA — V4+ 1st, N8+ 1st</div></div>
+          <span class="badge badge-past">Completed</span>
+        </div>
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Nov</div><div class="regatta-day">16</div></div>
+          <div><div class="regatta-name">Stanford Invitational Head Race</div><div class="regatta-loc">Redwood Shores, CA</div></div>
+          <span class="badge badge-past">Completed</span>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section section-alt">
+      <div class="section-eyebrow">Spring Season — Sprints</div>
+      <div class="section-title">Sprint races (2000m)</div>
+      <div class="regatta-list">
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Mar</div><div class="regatta-day">8</div></div>
+          <div><div class="regatta-name">Opening Day Regatta</div><div class="regatta-loc">Sacramento River, CA</div></div>
+          <span class="badge badge-past">Completed</span>
+        </div>
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Mar</div><div class="regatta-day">29</div></div>
+          <div><div class="regatta-name">Aggie Open</div><div class="regatta-loc">Sacramento River, CA</div></div>
+          <span class="badge badge-past">Completed</span>
+        </div>
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">Apr</div><div class="regatta-day">19</div></div>
+          <div><div class="regatta-name">Pacific Coast Rowing Championships</div><div class="regatta-loc">Sacramento, CA</div></div>
+          <span class="badge badge-upcoming">Upcoming</span>
+        </div>
+        <div class="regatta-item">
+          <div class="regatta-date"><div class="regatta-month">May</div><div class="regatta-day">3</div></div>
+          <div><div class="regatta-name">WIRA Championships</div><div class="regatta-loc">Sacramento, CA — Season Finals</div></div>
+          <span class="badge badge-upcoming">Upcoming</span>
+        </div>
+      </div>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA</p></footer>
+  </div>
+
+  <!-- RESOURCES -->
+  <div id="page-resources" class="page">
+    <div class="hero" style="padding: 3.5rem 3rem 3rem;">
+      <div class="hero-eyebrow">Resources</div>
+      <h1 style="font-size:40px;">Everything You<br>Need to <em>Know</em>.</h1>
+    </div>
+    <div class="section">
+      <div class="section-eyebrow">Team Contacts</div>
+      <div class="section-title">Leadership & Coaching</div>
+      <div class="contact-grid">
+        <div class="contact-card"><div class="contact-role">Head Coach</div><div class="contact-name">TBD / Coach Name</div><div class="contact-email">ucdrowing@gmail.com</div></div>
+        <div class="contact-card"><div class="contact-role">President</div><div class="contact-name">Team Council</div><div class="contact-email">ucdrowing@gmail.com</div></div>
+        <div class="contact-card"><div class="contact-role">Treasurer</div><div class="contact-name">Team Council</div><div class="contact-email">ucdrowing@gmail.com</div></div>
+        <div class="contact-card"><div class="contact-role">Novice Coach</div><div class="contact-name">TBD / Coach Name</div><div class="contact-email">ucdrowing@gmail.com</div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section section-alt">
+      <div class="section-eyebrow">Learn the Sport</div>
+      <div class="section-title">Guides & Tutorials</div>
+      <div class="resource-grid">
+        <div class="resource-card"><div class="resource-tag">Technique</div><div class="resource-title">How to Erg</div><div class="resource-desc">Step-by-step breakdown of proper Concept2 rowing machine form for beginners.</div></div>
+        <div class="resource-card"><div class="resource-tag">On Water</div><div class="resource-title">Rowing Basics</div><div class="resource-desc">Terminology, boat parts, and what to expect your first time in a shell.</div></div>
+        <div class="resource-card"><div class="resource-tag">Training</div><div class="resource-title">Training Plans</div><div class="resource-desc">Off-season erg plans and conditioning recommendations from our coaching staff.</div></div>
+        <div class="resource-card"><div class="resource-tag">Racing</div><div class="resource-title">Race Strategy</div><div class="resource-desc">Understanding race plans, seat racing, and how lineups are selected.</div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="section">
+      <div class="section-eyebrow">Quick Links</div>
+      <div class="section-title">Useful Links</div>
+      <div class="resource-grid">
+        <div class="resource-card"><div class="resource-tag">Registration</div><div class="resource-title">IMLeagues</div><div class="resource-desc">Team registration and membership through UC Davis Campus Recreation.</div></div>
+        <div class="resource-card"><div class="resource-tag">Communication</div><div class="resource-title">Team Discord</div><div class="resource-desc">Our primary team communication hub — announcements, practice changes, social events.</div></div>
+        <div class="resource-card"><div class="resource-tag">Equipment</div><div class="resource-title">Concept2 Logbook</div><div class="resource-desc">Track your erg meters and workouts online with the official Concept2 logbook.</div></div>
+        <div class="resource-card"><div class="resource-tag">Donate</div><div class="resource-title">Support the Team</div><div class="resource-desc">Contribute to equipment, travel, and coaching costs through our UC Davis giving page.</div></div>
+      </div>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA</p></footer>
+  </div>
+
+  <!-- ROSTER -->
+  <div id="page-roster" class="page">
+    <div class="hero" style="padding: 3.5rem 3rem 3rem;">
+      <div class="hero-eyebrow">2024–25 Season</div>
+      <h1 style="font-size:40px;">Meet the <em>Crew</em>.</h1>
+    </div>
+    <div class="section">
+      <div class="roster-filter">
+        <button class="filter-btn active" onclick="filterRoster('all', this)">All</button>
+        <button class="filter-btn" onclick="filterRoster('varsity', this)">Varsity</button>
+        <button class="filter-btn" onclick="filterRoster('novice', this)">Novice</button>
+        <button class="filter-btn" onclick="filterRoster('council', this)">Leadership</button>
+      </div>
+      <div class="roster-grid" id="roster-grid">
+        <div class="rower-card" data-group="council varsity"><div class="rower-avatar">AK</div><div class="rower-name">Ava K.</div><div class="rower-role">President · Stroke</div><div class="rower-year">Senior</div></div>
+        <div class="rower-card" data-group="council varsity"><div class="rower-avatar">ML</div><div class="rower-name">Mia L.</div><div class="rower-role">VP · Bow</div><div class="rower-year">Junior</div></div>
+        <div class="rower-card" data-group="council varsity"><div class="rower-avatar">SR</div><div class="rower-name">Sophie R.</div><div class="rower-role">Treasurer</div><div class="rower-year">Junior</div></div>
+        <div class="rower-card" data-group="varsity"><div class="rower-avatar" style="background:#1a4a2e;">JH</div><div class="rower-name">Jamie H.</div><div class="rower-role">Port · Seat 3</div><div class="rower-year">Senior</div></div>
+        <div class="rower-card" data-group="varsity"><div class="rower-avatar" style="background:#1a4a2e;">CE</div><div class="rower-name">Claire E.</div><div class="rower-role">Coxswain</div><div class="rower-year">Sophomore</div></div>
+        <div class="rower-card" data-group="varsity"><div class="rower-avatar" style="background:#1a4a2e;">TM</div><div class="rower-name">Taylor M.</div><div class="rower-role">Starboard · Seat 4</div><div class="rower-year">Junior</div></div>
+        <div class="rower-card" data-group="novice"><div class="rower-avatar" style="background:#5a3d00;">NA</div><div class="rower-name">Nora A.</div><div class="rower-role">Novice Rower</div><div class="rower-year">Freshman</div></div>
+        <div class="rower-card" data-group="novice"><div class="rower-avatar" style="background:#5a3d00;">PW</div><div class="rower-name">Priya W.</div><div class="rower-role">Novice Rower</div><div class="rower-year">Freshman</div></div>
+        <div class="rower-card" data-group="novice"><div class="rower-avatar" style="background:#5a3d00;">LB</div><div class="rower-name">Lily B.</div><div class="rower-role">Novice Rower</div><div class="rower-year">Sophomore</div></div>
+        <div class="rower-card" data-group="novice"><div class="rower-avatar" style="background:#5a3d00;">EG</div><div class="rower-name">Emma G.</div><div class="rower-role">Novice Rower</div><div class="rower-year">Freshman</div></div>
+        <div class="rower-card" data-group="varsity"><div class="rower-avatar" style="background:#1a4a2e;">RS</div><div class="rower-name">Rachel S.</div><div class="rower-role">Port · Seat 2</div><div class="rower-year">Senior</div></div>
+        <div class="rower-card" data-group="novice"><div class="rower-avatar" style="background:#5a3d00;">KF</div><div class="rower-name">Kayla F.</div><div class="rower-role">Novice Rower</div><div class="rower-year">Freshman</div></div>
+      </div>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA</p></footer>
+  </div>
+
+  <!-- PHOTOS -->
+  <div id="page-photos" class="page">
+    <div class="hero" style="padding: 3.5rem 3rem 3rem;">
+      <div class="hero-eyebrow">Gallery</div>
+      <h1 style="font-size:40px;">Life on the <em>Water</em>.</h1>
+      <p class="hero-sub" style="margin-bottom:0;">Photos from practice, regattas, and team life throughout the season.</p>
+    </div>
+    <div class="section">
+      <div class="section-eyebrow">2024–25 Season</div>
+      <div class="section-title">Recent Photos</div>
+      <p class="section-body" style="margin-bottom:0;">[ Upload your high-quality team photos here — regattas, practices, team events, awards ]</p>
+      <div class="photo-grid">
+        <div class="photo-slot tall">
+          <div class="photo-bg"><div class="photo-overlay"></div><div class="photo-icon">🚣</div><div class="photo-label">Race Day</div></div>
+        </div>
+        <div class="photo-slot">
+          <div class="photo-bg"><div class="photo-overlay"></div><div class="photo-icon">🌅</div><div class="photo-label">Morning Practice</div></div>
+        </div>
+        <div class="photo-slot">
+          <div class="photo-bg"><div class="photo-overlay"></div><div class="photo-icon">🏆</div><div class="photo-label">Podium</div></div>
+        </div>
+        <div class="photo-slot wide">
+          <div class="photo-bg" style="background:linear-gradient(120deg,#002855,#004080);min-height:160px;"><div class="photo-overlay"></div><div class="photo-icon">⛵</div><div class="photo-label">On the Water</div></div>
+        </div>
+        <div class="photo-slot">
+          <div class="photo-bg"><div class="photo-overlay"></div><div class="photo-icon">💪</div><div class="photo-label">Team Moment</div></div>
+        </div>
+        <div class="photo-slot">
+          <div class="photo-bg"><div class="photo-overlay"></div><div class="photo-icon">🎉</div><div class="photo-label">Team Bonding</div></div>
+        </div>
+      </div>
+      <p style="margin-top:1.5rem;font-size:13px;color:var(--muted);">For full photo albums, visit our <span style="color:var(--gold);cursor:pointer;font-weight:500;">Flickr gallery →</span> or follow us on <span style="color:var(--gold);cursor:pointer;font-weight:500;">Instagram @ucdrowing →</span></p>
+    </div>
+    <footer><p class="footer-gold">UC Davis Women's Rowing</p><p style="margin-top:4px;">ucdrowing@gmail.com · Davis, CA</p></footer>
+  </div>
+</div>
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.querySelector('.site-wrap').scrollTop = 0;
+}
+function filterRoster(group, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.rower-card').forEach(card => {
+    if (group === 'all' || card.dataset.group.includes(group)) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
